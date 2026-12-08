@@ -474,6 +474,9 @@
       "last_drink_pet": {
         "name": "Last pet to drink"
       },
+      "last_pet_detected": {
+        "name": "Last pet detected"
+      },
       "raw_drink_data": {
         "name": "RAW drink data"
       },

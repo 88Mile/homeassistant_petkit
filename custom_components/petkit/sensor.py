@@ -68,6 +68,8 @@ from .utils import (
     count_drink_events,
     get_last_drink_attributes,
     get_last_drink_pet,
+    get_last_pet_detect_attributes,
+    get_last_pet_detect_time,
     get_raw_drink_data,
     get_raw_feed_plan_from_schedule,
     get_raw_schedule,
@@ -643,6 +645,19 @@ SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitSensorDesc]] = {
             translation_key="last_drink_pet",
             value=lambda device: get_last_drink_pet(device),
             attributes=lambda device: get_last_drink_attributes(device),
+            restore_state=True,
+            only_for_types=FOUNTAIN_WITH_CAMERA,
+            force_add=FOUNTAIN_WITH_CAMERA,
+        ),
+        PetKitSensorDesc(
+            # 88Mile fork: the camera fountain's "pet appeared" events, which the
+            # drink sensors filter out. Lets automations hold off a drain, refill
+            # or flush while a pet is about.
+            key="Last pet detected",
+            translation_key="last_pet_detected",
+            device_class=SensorDeviceClass.TIMESTAMP,
+            value=lambda device: get_last_pet_detect_time(device),
+            attributes=lambda device: get_last_pet_detect_attributes(device),
             restore_state=True,
             only_for_types=FOUNTAIN_WITH_CAMERA,
             force_add=FOUNTAIN_WITH_CAMERA,

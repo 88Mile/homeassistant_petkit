@@ -1,6 +1,6 @@
 """Util functions for the Petkit integration."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 from pypetkitapi import FOUNTAIN_WITH_CAMERA, LitterRecord, RecordsItems, WorkState
@@ -517,6 +517,7 @@ def map_litter_event(litter_event: list[LitterRecord | None]) -> str | None:
 
 
 DRINK_EVENT = "drink_over"
+PET_DETECT_EVENT = "pet_detect"
 
 
 def _is_camera_fountain(fountain) -> bool:
@@ -619,6 +620,48 @@ def get_last_drink_attributes(fountain) -> dict[str, Any] | None:
         "timestamp": last.timestamp,
         "pet_id": last.pet_id,
         "event_id": last.event_id,
+    }
+
+
+def get_last_pet_detect_event(fountain) -> WaterFountainRecord | None:
+    """Return the newest pet detection event of a camera fountain.
+
+    The fountain logs a `pet_detect` record each time its camera sees a pet,
+    whether or not it drinks (the app's "Pet appeared"). The pet's name is set
+    only when the fountain recognised it.
+    """
+    if not _is_camera_fountain(fountain):
+        return None
+    records = _get_fountain_records(fountain)
+    if not records:
+        return None
+    events = [
+        record
+        for record in records
+        if record.enum_event_type == PET_DETECT_EVENT and record.timestamp
+    ]
+    if not events:
+        return None
+    return max(events, key=lambda record: record.timestamp)
+
+
+def get_last_pet_detect_time(fountain) -> datetime | None:
+    """Return when a camera fountain last detected a pet."""
+    event = get_last_pet_detect_event(fountain)
+    if event is None:
+        return None
+    return datetime.fromtimestamp(event.timestamp, tz=UTC)
+
+
+def get_last_pet_detect_attributes(fountain) -> dict[str, Any] | None:
+    """Return the details of the last pet detection event."""
+    event = get_last_pet_detect_event(fountain)
+    if event is None:
+        return None
+    return {
+        "pet_id": event.pet_id or None,
+        "pet_name": event.pet_name or "Unknown",
+        "event_id": event.event_id,
     }
 
 
