@@ -60,6 +60,22 @@ def get_pump_running_status(device):
     return device.status.run_status > 0
 
 
+def get_w7h_flowing_status(device):
+    """Return whether an Eversweet Ultra AI (W7H) is set to flow.
+
+    The W7H reports no pump run state, so this follows the Flow setting
+    (settings.fountainMode: 0 Do not flow, 1 Continuous, 2 Intermittent,
+    3 Motion activated). It is on whenever the fountain is powered and set to
+    flow; with Intermittent or Motion activated the water may be still at
+    that moment.
+    """
+    if device.settings is None or device.settings.fountain_mode is None:
+        return None
+    if device.state is not None and device.state.power == 0:
+        return False
+    return device.settings.fountain_mode != 0
+
+
 COMMON_ENTITIES = [
     PetKitBinarySensorDesc(
         key="Care plus subscription",
@@ -264,16 +280,29 @@ BINARY_SENSOR_MAPPING: dict[type[PetkitDevices], list[PetKitBinarySensorDesc]] =
             ignore_types=[W7H],
         ),
         PetKitBinarySensorDesc(
-            key="Pump running",
-            translation_key="pump_running",
+            key="Flowing",
+            translation_key="flowing",
             device_class=BinarySensorDeviceClass.RUNNING,
+            value=get_w7h_flowing_status,
+            only_for_types=[W7H],
+        ),
+        # The W7H cloud fields pumpState and waterPumpState stay 0 while the
+        # water flows, during a flush and during a refill, so they don't show
+        # the pumps running. They are kept (same keys, so the entity IDs stay)
+        # as raw diagnostic values, disabled for new installs.
+        PetKitBinarySensorDesc(
+            key="Pump running",
+            translation_key="pump_state_raw",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
             value=lambda device: device.state.pump_state,
             only_for_types=[W7H],
         ),
         PetKitBinarySensorDesc(
             key="Water pump running",
-            translation_key="water_pump_running",
-            device_class=BinarySensorDeviceClass.RUNNING,
+            translation_key="water_pump_state_raw",
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
             value=lambda device: device.state.water_pump_state,
             only_for_types=[W7H],
         ),

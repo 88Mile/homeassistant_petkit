@@ -57,6 +57,15 @@
       "water_pump_running": {
         "name": "Water pump running"
       },
+      "flowing": {
+        "name": "Flowing"
+      },
+      "pump_state_raw": {
+        "name": "Pump state (raw)"
+      },
+      "water_pump_state_raw": {
+        "name": "Water pump state (raw)"
+      },
       "clean_water_tank_low": {
         "name": "Clean water tank low"
       },
