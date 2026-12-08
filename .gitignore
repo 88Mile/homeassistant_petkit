@@ -55,6 +55,17 @@ config/*
 !config/configuration.yaml
 /custom_components/devices_icon
 
+# 88Mile fork: never commit secrets, HA diagnostics dumps (serials, account IDs),
+# camera media or release zips
+secrets.yaml
+.env
+*.env
+*diagnostics*.json
+config_entry-*.json
+petkit.zip
+*.mp4
+*.m3u8
+
 # OS — Windows
 [Dd]esktop.ini
 Thumbs.db
